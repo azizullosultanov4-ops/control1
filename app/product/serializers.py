@@ -1,75 +1,44 @@
 from rest_framework import serializers
 
-from app.product.models import Category, Types, ProductImage, Product
+from app.product.models import Todo
 
-class CategorySerializers(serializers.ModelSerializer):
+class TodoSerializers(serializers.ModelSerializer):
     class Meta:
-        model = Category
-        fields = ['id', 'title', 'image', 'crated_at']
-
-class TypesSerilaizers(serializers.ModelSerializer):
-    class Meta:
-        model = Types
-        fields = ['id', 'title', 'description', 'category', 'crated_at']
-
-class ProductImageSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
-
-    class Meta:
-        model = ProductImage
-        fields = ['id', 'image', 'product']
-
-    def get_image(self, obj):
-        requets = self.context.get("request")
-        url = obj.image.url
-        return request.build_absolute_url(url) if request else url
-
-class ProductSerializer(serializers.ModelSerializer):
-    first_image = serializers.SerializerMethodField()
-    images = ProductImageSerializer(many=True, read_only=True)
-
-    class Meta:
-        model = Product
-        fields = [
-            'id', 'uuid', 'title', 'description',
-            'category', 'types_product', 'created_at', 
-            'price', 'first_image', 'images'
+        model = Todo
+        fields = ['id', 'title', 'description', 'created_at',
+                  'is_done', 'priority', 'PRIORITY_CHOICES',
+                  'due_date', 'updated_at'
         ]
 
-    def get_first_image(self, obj):
-        fierts_img = obj.images.first()
-        if fierts_img and fierts_img.image:
-            request = self.context.get("request")
-            url = fierts_img.image.url
-            return request.build_absolute_uri(url) if request else url
-        return None
 
-class ProductCreateSerializers(serializers.ModelSerializer):
+class TodoCreateSerializers(serializers.ModelSerializer):
     class Meta:
-        model = Product
+        model = Todo
         fields = [
-            "title", "description", "category",
-            'types_product', 'price', 'is_active'
+            'id', 'title', 'description', 'created_at',
+            'is_done', 'priority', 'PRIORITY_CHOICES',
+            'due_date', 'updated_at'
         ]
+        
 
-    def validate_price(self, value : str):
-        try:
-            num = float(value.replace(",", "."))
-        except ValueError:
-            raise serializers.ValidationError("price должен быть числом (1,99б 1.99)")
+class TodoSerializer(serializers.ModelSerializer):
 
-        if num <= 0:
-            raise serializers.ValidationError("price должен быть больше 0")
-
+    def validate_title(self, value):
+        if len(value) < 3:
+            raise serializers.ValidationError("Минимум 3 символа")
         return value
 
-    def validate(self, attrs):
-        category = attrs.get("category") or getattr(self.instance, "category", None)
-        types_product = attrs.get("types_product") or getattr(self.instance, "types_product", None)
+    def validate_due_date(self, value):
+        if value < date.today():
+            raise serializers.ValidationError("Дата не может быть в прошлом")
+        return value
 
-        if category and types_product and types_product.category_id != category.id:
-            raise serializers.ValidationError({
-                "types_product" : "Этот тип не принадлежит выбранной категории!"  
-            })
+    def validate_priority(self, value):
+        if value not in ["low", "medium", "high"]:
+            raise serializers.ValidationError("Неверный priority")
+        return value
 
-        return attrs
+    class Meta:
+        model = Todo
+        fields = "__all__"
+    

@@ -1,57 +1,38 @@
 from django.shortcuts import render
-from rest_framework.generics import (
-    ListAPIView, CreateAPIView, RetrieveAPIView, 
-    UpdateAPIView, DestroyAPIView   
-)
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.generics import ListAPIView, CreateAPIView, RetrieveAPIView, UpdateAPIView, DestroyAPIView
 
 from app.product.serializers import (
-    CategorySerializers, TypesSerilaizers,
-    ProductSerializer, ProductCreateSerializers
+    TodoSerializers, TodoCreateSerializers
 )
-from app.product.models import Category, Types, Product
+from app.product.models import Todo
 
-class CategoryAPIView(ListAPIView):
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializers
 
-class TypesAPIView(ListAPIView):
-    queryset = Types.objects.all()
-    serializer_class = TypesSerilaizers
+class TodoAPIView(ListAPIView):
+    queryset = Todo.objects.all()
+    serializer_class = TodoSerializers
 
-class ProductAPIView(ListAPIView):
-    queryset = Product.objects.all().prefetch_related("images")
-    serializer_class = ProductSerializer
+    def post(self, request):
+        serializer = TodoCreateSerializers(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    def get_serializer_context(self):
-        ctx = super().get_serializer_context()
-        ctx["reuqest"] = self.request
-        return ctx
+class TodoCreateAPIView(CreateAPIView):
+    queryset = Todo.objects.all()
+    serializer_class = TodoSerializers
+    
 
-class ProductCreateAPIView(CreateAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductCreateSerializers
 
-class ProductRetrieveAPIView(RetrieveAPIView):
-    queryset = Product.objects.all().prefetch_related("images")
-    serializer_class = ProductSerializer
+class TodoRetrieveAPIView(RetrieveAPIView):
+    queryset = Todo.objects.all()
+    serializer_class = TodoSerializers
 
-    lookup_field = "uuid"
-    lookup_url_kwarg = "uuid"
+class TodoUpdateAPIView(UpdateAPIView):
+    queryset = Todo.objects.all()
+    serializer_class = TodoSerializers
 
-    def get_serializer_context(self):
-        ctx = super().get_serializer_context()
-        ctx["reuqest"] = self.request
-        return ctx
-
-class ProductUpdateAPIView(UpdateAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductCreateSerializers
-
-    lookup_field = "uuid"
-    lookup_url_kwarg = "uuid"
-
-class ProductDeleteAPIView(DestroyAPIView):
-    queryset = Product.objects.all()
-
-    lookup_field = "uuid"
-    lookup_url_kwarg = "uuid"
+class TodoDeleteAPIView(DestroyAPIView):
+    queryset = Todo.objects.all()
+    serializer_class = TodoSerializers

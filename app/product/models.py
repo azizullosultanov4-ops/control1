@@ -1,93 +1,36 @@
 from django.db import models
-import uuid
 
-class Category(models.Model):
+
+class Todo(models.Model):
     title = models.CharField(
         max_length=155,
         verbose_name='Название'
     )
-    image = models.ImageField(
-        upload_to="category",
-        verbose_name='ФОто'
-    )
-    crated_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    description = models.TextField
 
-    def __str__(self):
-        return self.title
-
-    class Meta:
-        verbose_name = 'Категори'
-        verbose_name_plural = 'Категорий'
-
-class Types(models.Model):
-    title = models.CharField(
-        max_length=155,
-        verbose_name='Название'
+    is_done = models.BooleanField(
+        default = False
     )
-    description = models.TextField()
-    category = models.ForeignKey(
-        Category, on_delete=models.CASCADE,
-        related_name='category_type'
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+    ]
+    priority = models.CharField(
+        max_length=10,
+        choices=PRIORITY_CHOICES,
+        default='medium'
     )
-    crated_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    def __str__(self):
-        return self.title
-
-    class Meta:
-        verbose_name = "Тип"
-        verbose_name_plural = "Типы"
-
-
-class Product(models.Model):
-    title = models.CharField(
-        max_length=155
-    )
-    description = models.TextField()
-    category = models.ForeignKey(
-        Category, on_delete=models.CASCADE,
-        related_name='category_product'
-    )
-    types_product = models.ForeignKey(
-        Types, on_delete=models.CASCADE,
-        related_name='type_category'
-    )
-    price = models.CharField(
-        max_length=30
-    )
-    uuid = models.UUIDField(
-        default=uuid.uuid4,
-        editable=False,
-        unique=True,
-    )
+    due_date = models.DateTimeField
     created_at = models.DateTimeField(
-        auto_now_add=True
+        auto_now_add = True
     )
-    is_active = models.BooleanField(
-        default=False,
+    updated_at = models.DateTimeField(
+        auto_now = True
     )
-
     def __str__(self):
         return self.title
 
     class Meta:
-        verbose_name = 'Продукт'
-        verbose_name_plural = 'Продукты'
-
-class ProductImage(models.Model):
-    product = models.ForeignKey(
-        Product, 
-        on_delete=models.CASCADE,
-        related_name="images"
-    )
-    image = models.ImageField(
-        upload_to='product'
-    )
-
-    class Meta:
-        verbose_name = 'Фото продукта'
-        verbose_name_plural = 'Фото продукта'
+        verbose_name = 'Лист'
+        verbose_name_plural = 'Листы'
